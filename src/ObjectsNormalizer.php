@@ -21,9 +21,10 @@ readonly class ObjectsNormalizer
     private Serializer $serializer;
 
     public function __construct(
+        private AttributeChecker $attributeChecker,
+
         #[PreferredDefault('Medas\ObjectToArraySerializer\ObjectToArraySerializer')]
         Serializer|null          $serializer,
-        private AttributeChecker $attributeChecker,
     )
     {
         $this->serializer = $serializer === null ? new PhpSerializer() : $serializer;
