@@ -109,3 +109,11 @@ $original = $protector->decode($safe);
 **Error handling** — both `encode()` and `decode()` throw `\JsonException` on failure (`JSON_THROW_ON_ERROR` is always set). `decode()` additionally throws `InvalidBase64String` if a `b64:`-prefixed value contains invalid base64.
 
 **Interoperability** — the `b64:` envelope is a Medas-internal convention. JSON produced for external APIs or clients that do not use this library should avoid binary string values or strip the envelope manually on the receiving end. The `urlSafe` flag is provided specifically for use cases like JWT where standard base64 padding characters are not permitted.
+
+## License
+
+Copyright (c) Patrick Morpey
+
+This package is licensed under the [Mozilla Public License 2.0](https://mozilla.org/MPL/2.0/); see the `LICENSE` file.
+In short: you may use it in any project, commercial or otherwise. If you distribute modified versions of these files,
+those files must stay under the MPL 2.0 with their copyright notices intact.
