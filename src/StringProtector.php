@@ -13,13 +13,28 @@ namespace Medas\Json;
 
 use Medas\Core\Attributes\Service;
 
+/**
+ * Makes strings with any bytes safe to put in JSON, and restores them afterwards. A string that isn't valid UTF-8
+ * becomes `b64:` with its base64 encoding, and so does one that already starts with `b64:`. All other strings stay
+ * readable.
+ *
+ * It also does this for the keys of arrays and for the values of backed enums.
+ *
+ * @notFor Keeping anything secret. Anyone can decode it.
+ * @see JsonEncoder
+ */
 #[Service]
 readonly class StringProtector
 {
     private const string ENCODING_PREFIX = 'b64:';
     private const int PREFIX_LENGTH = 4;
 
-    /** Ensures that all byte strings in the given value are represented as valid Unicode strings */
+    /**
+     * Returns the value with every string in it safe for JSON. Backed enums are replaced by their values.
+     *
+     * @param bool $urlSafe Whether encoded strings only have characters that can be in a URL
+     * @throws Exceptions\ObjectFoundInValue When there's an object in it other than a backed enum.
+     */
     public function encode(mixed $value, bool $urlSafe = false): mixed
     {
         if ($value instanceof \BackedEnum) {
@@ -54,7 +69,11 @@ readonly class StringProtector
         return $encoded;
     }
 
-    /** Undoes the effect of encode(), restoring the original byte strings */
+    /**
+     * Returns the value with the original strings, also when they were encoded for a URL.
+     *
+     * @throws Exceptions\InvalidBase64String When a string starts with `b64:`, but isn't valid after that.
+     */
     public function decode(mixed $value): mixed
     {
         if (is_string($value)) {

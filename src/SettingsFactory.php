@@ -13,9 +13,13 @@ namespace Medas\Json;
 
 use Medas\Core\Attributes\Service;
 
+/**
+ * Creates the settings that `JsonEncoder` uses when it isn't given any.
+ */
 #[Service]
 readonly class SettingsFactory
 {
+    /** Returns settings for compact JSON, with objects converted. */
     public function create(): Settings
     {
         return new Settings(

@@ -13,9 +13,18 @@ namespace Medas\Json;
 
 use Medas\Core\Attributes\Service;
 
+/**
+ * Finds the first byte in a string that can't be part of UTF-8, so an error message can point to it.
+ *
+ * @notFor Deciding whether a string is valid UTF-8. It only checks the structure, and misses some sequences that aren't
+ *         allowed; use `mb_check_encoding()` for that.
+ */
 #[Service]
 readonly class InvalidUtf8OffsetFinder
 {
+    /**
+     * Returns the position in bytes, or `null` when it finds nothing wrong.
+     */
     public function find(string $string): int|null
     {
         $length = strlen($string);

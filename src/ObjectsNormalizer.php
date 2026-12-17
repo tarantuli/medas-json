@@ -22,14 +22,29 @@ use Medas\Core\{
     Serializers\PhpSerializer
 };
 
+/**
+ * Replaces the objects in a value by something JSON can hold:
+ *
+ * - an object with an id (`HasId`) by that id, as a string, so not by its contents
+ * - a UUID by its text
+ * - a date by its text in the ATOM format, such as `2026-12-17T11:00:00+01:00`, so without fractions of a second
+ * - an object with the `DataHolder` attribute by an array of its properties
+ * - anything iterable by an array
+ *
+ * Backed enums are left as they are, since `StringProtector` replaces those.
+ *
+ * @notFor Getting the objects back; that isn't possible from the result.
+ */
 #[Service]
 readonly class ObjectsNormalizer
 {
     private Serializer $serializer;
 
     public function __construct(
+        /** Finds out whether an object has the `DataHolder` attribute. */
         private AttributeChecker $attributeChecker,
 
+        /** Converts a `DataHolder` to an array. Without a serializer, `PhpSerializer` does that. */
         #[PreferredDefault('Medas\ObjectToArraySerializer\ObjectToArraySerializer')]
         Serializer|null          $serializer,
     )
@@ -37,6 +52,11 @@ readonly class ObjectsNormalizer
         $this->serializer = $serializer === null ? new PhpSerializer() : $serializer;
     }
 
+    /**
+     * Returns the value without objects, also looking inside arrays.
+     *
+     * @throws Exceptions\ObjectFoundInValue When there's an object of any other kind.
+     */
     public function normalize(mixed $value): mixed
     {
         if (is_object($value)) {
