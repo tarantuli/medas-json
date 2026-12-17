@@ -52,7 +52,9 @@ readonly class JsonEncoder
                 $rawString = var_export($data, true);
                 $offset = $this->invalidUtf8OffsetFinder->find($rawString);
 
-                throw new Exceptions\MalformedUtf8String($offset, $rawString);
+                if ($offset !== null) {
+                    throw new Exceptions\MalformedUtf8String($offset, $rawString);
+                }
             }
 
             throw $e;

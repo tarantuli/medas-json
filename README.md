@@ -4,16 +4,17 @@ Part of the [Medas framework](https://github.com/tarantuli/medas-core).
 
 ## Description
 
-A thin JSON encoding/decoding wrapper that handles non-UTF-8 binary strings transparently. PHP's native `json_encode()` silently produces `null` for strings that are not valid UTF-8; this package avoids that by detecting such strings before encoding and wrapping them in a `b64:<base64>` envelope. `decode()` unwraps them back to their original binary form, making the round-trip lossless for arbitrary PHP strings.
+A thin JSON encoding/decoding wrapper that handles non-UTF-8 binary strings transparently. PHP's native `json_encode()` fails for strings that are not valid UTF-8, and returns `false` by default; this package avoids that by detecting such strings before encoding and wrapping them in a `b64:<base64>` envelope. `decode()` unwraps them back to their original binary form, making the round-trip lossless for arbitrary PHP strings.
 
 `JsonEncoder::encode()` always sets `JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR`. It recurses through arrays and objects, so binary values at any depth are protected. `decode()` always sets `JSON_OBJECT_AS_ARRAY` so objects come back as associative arrays.
 
-`Settings` exposes two flags:
+`Settings` exposes three flags:
 
 | Flag          | Default | Effect                                                                                  |
 |---------------|---------|-----------------------------------------------------------------------------------------|
 | `prettyPrint` | `false` | Adds `JSON_PRETTY_PRINT`                                                                |
 | `urlSafe`     | `false` | Replaces `+`, `/`, `=` in base64 envelopes with `-`, `_`, `<empty>` (URL-safe alphabet) |
+| `normalizeObjects` | `true` | Converts objects to something JSON can hold; without it, only backed enums are accepted |
 
 ## Usage
 

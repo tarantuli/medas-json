@@ -19,7 +19,8 @@ class MalformedUtf8String extends BaseException
 
     public function __construct(int $offset, string $string)
     {
-        $prefix = substr($string, $offset - self::FRAGMENT_LENGTH, self::FRAGMENT_LENGTH);
+        $prefixStart = max(0, $offset - self::FRAGMENT_LENGTH);
+        $prefix = substr($string, $prefixStart, $offset - $prefixStart);
         $fragment = substr($string, $offset, self::FRAGMENT_LENGTH);
 
         parent::__construct($offset, $prefix, $fragment);

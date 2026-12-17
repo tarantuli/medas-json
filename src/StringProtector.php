@@ -22,6 +22,10 @@ readonly class StringProtector
     /** Ensures that all byte strings in the given value are represented as valid Unicode strings */
     public function encode(mixed $value, bool $urlSafe = false): mixed
     {
+        if ($value instanceof \BackedEnum) {
+            $value = $value->value;
+        }
+
         if (is_string($value)) {
             if (!mb_check_encoding($value, 'UTF-8') || str_starts_with($value, self::ENCODING_PREFIX)) {
                 $encoded = self::ENCODING_PREFIX . base64_encode($value);
@@ -32,7 +36,7 @@ readonly class StringProtector
             return $value;
         }
 
-        if (is_object($value) && !$value instanceof \BackedEnum) {
+        if (is_object($value)) {
             throw new Exceptions\ObjectFoundInValue($value);
         }
 

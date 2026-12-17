@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace Medas\JsonTest\Functional;
 
 use Medas\Json\{JsonEncoder, Settings, StringProtector};
+use Medas\JsonTest\MockUps\ByteValues;
 use PHPUnit\Framework\TestCase;
 
 class BasicTest extends TestCase
@@ -44,5 +45,16 @@ class BasicTest extends TestCase
 
         self::assertEquals($data, $protector->decode($protector->encode($data)));
         self::assertEquals($data, $protector->decode($protector->encode($data, true)));
+    }
+
+    public function testEnumValuesAreProtectedLikeStrings(): void
+    {
+        $encoder = service(JsonEncoder::class);
+
+        foreach (ByteValues::cases() as $case) {
+            self::assertSame([$case->value], $encoder->decode($encoder->encode([$case])));
+        }
+
+        self::assertSame('"plain"', $encoder->encode(ByteValues::Plain));
     }
 }
